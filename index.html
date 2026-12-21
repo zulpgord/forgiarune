@@ -498,8 +498,8 @@ body.side-off #side{display:none}
 .backup-banner{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:var(--warn-bg, #FCEBC7);color:var(--warn-fg, #7A5200);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .backup-banner[hidden]{display:none}
 .backup-banner .act{margin:0}
-.calc,.rep-calc{cursor:help;text-decoration:underline dotted #B9AEDB;text-underline-offset:3px}
-.rep-fuori{font-size:13px;color:#5A5478}
+.calc,.rep-calc{cursor:help;text-decoration:underline dotted #9FB0C2;text-underline-offset:3px}
+.rep-fuori{font-size:13px;color:#5D646D}
 /* tabella per reparto: deve leggersi bene a colpo d'occhio */
 .rep-slide-tab{aspect-ratio:auto;min-height:0}
 .rep-slide-tab .rep-tit{font-size:21px}
@@ -993,7 +993,7 @@ details.panel[open] > summary::after{content:"";transform:rotate(45deg)}
       <span><i class="swatch" style="background:#6CC04A"></i>fino all'85%</span>
       <span><i class="swatch" style="background:#F7B500"></i>85-100%</span>
       <span><i class="swatch" style="background:#E10000"></i>oltre il 100%</span>
-      <span><i class="swatch" style="background:#3A302E;border:1px solid #9C7B36"></i>nessuna cella impostata</span>
+      <span><i class="swatch" style="background:var(--border)"></i>nessuna cella impostata</span>
     </div>
     <div class="row-actions"><button class="act" id="dlSvg">Scarica la mappa</button> <button class="act ghost" id="dlVsdx">Scarica per Visio (.vsdx)</button></div>
     <p class="foot">È una mappa di flusso con i dati dell'app, non una VSM nel formalismo standard: mancano le frecce push e pull e i flussi informativi.</p>
@@ -1245,7 +1245,7 @@ details.panel[open] > summary::after{content:"";transform:rotate(45deg)}
 /* ============================================================
    VERSIONE / LINGUA / TEMA
    ============================================================ */
-const VERSION = "v6.38";
+const VERSION = "v6.39";
 /* campi del reparto che cambiano da un anno all'altro */
 const CAMPI_ANNO = ["celleAttuali", "celleEsterne", "celleMax", "operatori", "persone", "oreOverride", "nuoveCelle", "nuovePersone", "meseIngresso", "curva"];
 const KEY = "runeforge:state:v1";
@@ -3902,7 +3902,7 @@ function renderPiano2() {
       + (o.tardi ? "\n" + t("in ritardo di") + " " + nf(e.ritardoH / H, 1) + " " + t("gg") : "")
       + (o.cm.fisso ? "\n🔒 " + t("non prima del") + " " + dnFmt(dnDa(o.cm.fisso), true) : "");
     g += '<g class="bar" data-cm="' + o.cm.id + '"' + (fuori ? ' opacity=".15"' : "") + "><title>" + esc(tit) + '</title><rect x="' + x.toFixed(1) + '" y="' + yy + '" width="' + w.toFixed(1) + '" height="' + hh + '" rx="' + Math.min(5, w / 2) + '" fill="' + col + '"' + (o.tardi ? ' stroke="' + C.bad + '" stroke-width="2"' : "") + "/>";
-    if (w > 46) g += '<text x="' + (x + 5).toFixed(1) + '" y="' + (yy + hh - 4.5) + '" fill="#fff" font-size="10.5" font-weight="600" pointer-events="none">' + esc(((o.cm.fisso ? "🔒" : "") + (P.vista === "commesse" ? S.fasi[o.ri].nome : o.cm.codice || "")).slice(0, Math.floor(w / 7))) + "</text>";
+    if (w > 46) g += '<text x="' + (x + 5).toFixed(1) + '" y="' + (yy + hh - 4.5) + '" fill="' + testoSu(col) + '" font-size="10.5" font-weight="600" pointer-events="none">' + esc(((o.cm.fisso ? "🔒" : "") + (P.vista === "commesse" ? S.fasi[o.ri].nome : o.cm.codice || "")).slice(0, Math.floor(w / 7))) + "</text>";
     g += "</g>";
   });
   if (P.vista === "commesse") righe.forEach((r, i) => {
@@ -4765,7 +4765,7 @@ document.getElementById("repVista").addEventListener("click", e => {
 });
 function renderReport() {
   const el = document.getElementById("repPreview"); if (!el) return;
-  const A = datiReport(REP_VISTA), C = TH();
+  const A = datiReport(REP_VISTA), C = THEMES.light; /* la slide è sempre bianca, anche col tema scuro */
   const P = paramVista(REP_VISTA);
   document.querySelectorAll("#repVista button").forEach(b => b.setAttribute("aria-pressed", b.dataset.vista === REP_VISTA ? "true" : "false"));
   const nota = document.getElementById("repVistaNota");
@@ -5249,6 +5249,11 @@ function classeTag(c) {
    ============================================================ */
 const PAL = ["#2F6DA6","#6CC04A","#F7B500","#5B9BD5","#17A2A2","#E07B1F","#7A8794","#3B7D1F","#8E6BB0","#9BC3E8","#B08900","#C05A78"];
 let YAMA_MODE = "pz";
+/* testo nero o bianco, quello che si legge meglio sul colore dato */
+function testoSu(hex) {
+  const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4));
+  return .2126 * v[0] + .7152 * v[1] + .0722 * v[2] > .179 ? "#000000" : "#FFFFFF";
+}
 const famColor = id => PAL[Math.max(0, S.famiglie.findIndex(f => f.id === id)) % PAL.length];
 
 function renderYamazumi() {
@@ -5296,7 +5301,7 @@ function renderYamazumi() {
       if (h <= 0) return;
       y -= h;
       s += '<rect x="' + x + '" y="' + y.toFixed(1) + '" width="' + BW + '" height="' + h.toFixed(1) + '" fill="' + (sg.setup ? C.setup : famColor(sg.id)) + '" stroke="' + C.bg + '" stroke-width="1"' + (sg.setup ? ' stroke-dasharray="4 3"' : "") + "><title>" + esc(sg.nome) + ": " + nf(sg.v, dec) + "</title></rect>";
-      if (h > 15) s += '<text x="' + (x + BW / 2) + '" y="' + (y + h / 2 + 4).toFixed(1) + '" fill="' + (THEME === "dark" ? "#0F1720" : "#FFFFFF") + '" ' + FS + ' font-size="11.5" text-anchor="middle">' + nf(sg.v, dec) + "</text>";
+      if (h > 15) s += '<text x="' + (x + BW / 2) + '" y="' + (y + h / 2 + 4).toFixed(1) + '" fill="' + testoSu(sg.setup ? C.setup : famColor(sg.id)) + '" ' + FS + ' font-size="11.5" text-anchor="middle">' + nf(sg.v, dec) + "</text>";
     });
     if (b.tot > 0) s += '<text x="' + (x + BW / 2) + '" y="' + (y - 7).toFixed(1) + '" fill="' + C.ink + '" ' + FS + ' font-size="12.5" text-anchor="middle">' + nf(b.tot, dec) + "</text>";
     if (b.limite > 0) {
@@ -5376,7 +5381,7 @@ function renderMix() {
       const hh = PLOT * v / maxV;
       base -= hh;
       s += '<rect x="' + x + '" y="' + base.toFixed(1) + '" width="' + BW + '" height="' + hh.toFixed(1) + '" fill="' + famColor(f.id) + '" stroke="' + C.bg + '" stroke-width="1"><title>' + esc(f.nome) + ": " + nf(v) + "</title></rect>";
-      if (hh > 16) s += '<text x="' + (x + BW / 2) + '" y="' + (base + hh / 2 + 4).toFixed(1) + '" fill="' + (THEME === "dark" ? "#0F1720" : "#FFFFFF") + '" ' + FS + ' font-size="11.5" text-anchor="middle">' + nf(v) + "</text>";
+      if (hh > 16) s += '<text x="' + (x + BW / 2) + '" y="' + (base + hh / 2 + 4).toFixed(1) + '" fill="' + testoSu(famColor(f.id)) + '" ' + FS + ' font-size="11.5" text-anchor="middle">' + nf(v) + "</text>";
     });
     if (tot[y] > 0) s += '<text x="' + (x + BW / 2) + '" y="' + (base - 8).toFixed(1) + '" fill="' + C.ink + '" ' + FS + ' font-size="13" text-anchor="middle">' + nf(tot[y]) + "</text>";
     s += '<text x="' + (x + BW / 2) + '" y="' + (TOPM + PLOT + 22) + '" fill="' + (y === anno ? C.gold : C.dim) + '" ' + FS + ' font-size="13" text-anchor="middle">' + esc(S.meta.anni[y]) + "</text>";
